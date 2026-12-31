@@ -184,7 +184,7 @@ const LANCHES = [
   {id:"baconsalada", nome:"Pirata Bacon Salada", preco:36, queijo:true, desc:"Hambúrguer 130g, bacon, cheddar ou mussarela, tomate, molho especial"}
 ];
 const BEBIDAS = [
-  {id:"refri", nome:"Refrigerante", preco:9, sabor:"Qual refrigerante?"},
+  {id:"refri", nome:"Refrigerante", preco:9, opcoes:["Coca-Cola normal","Coca-Cola zero","Sprite","Fanta laranja","Fanta uva","Guaraná normal","Guaraná zero"]},
   {id:"agua", nome:"Água sem gás", preco:4},
   {id:"aguagas", nome:"Água com gás", preco:7},
   {id:"suco", nome:"Suco", preco:8, desc:"500ml", opcoes:["Morango","Maracujá","Abacaxi","Limão","Laranja"]}
@@ -219,7 +219,7 @@ $("bebidas").innerHTML = BEBIDAS.map(cartao).join("");
 const escolhidos = () => ITENS.filter(l => estado.qtd[l.id] > 0);
 const soma = () => escolhidos().reduce((t,l) => t + l.preco * estado.qtd[l.id], 0);
 const valor = l => reais(l.preco * estado.qtd[l.id]);
-const sabores = l => Array.from({length: estado.qtd[l.id] || 0}, (_, i) => (estado.sabor[l.id] || [])[i] || "");
+const sabores = l => Array.from({length: estado.qtd[l.id] || 0}, (_, i) => { const v = (estado.sabor[l.id] || [])[i]; return l.opcoes.includes(v) ? v : ""; });
 const faltaSabor = () => escolhidos().find(l => l.opcoes && sabores(l).includes(""));
 const detalhe = l => l.opcoes ? sabores(l).filter(Boolean).join(", ") : l.queijo ? (estado.queijo[l.id] || "") : l.sabor ? (estado.sabor[l.id] || "").trim() : "";
 const totalTexto = () => reais(soma());
@@ -297,7 +297,7 @@ function mostrar(texto){
 }
 document.addEventListener("change", e => {
   const un = e.target.dataset.un;
-  if (un){ (estado.sabor[un] ||= [])[e.target.dataset.i] = e.target.value; atualizar(); }
+  if (un){ if (!Array.isArray(estado.sabor[un])) estado.sabor[un] = []; (estado.sabor[un])[e.target.dataset.i] = e.target.value; atualizar(); }
   if (e.target.type === "radio"){ estado.queijo[e.target.dataset.id] = e.target.value; atualizar(); }
 });
 document.addEventListener("input", e => {
